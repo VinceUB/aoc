@@ -8,5 +8,10 @@ a.out
 # Python stuff
 __pycache__/
 
+# Haskell stuff
+*.hi
+*.o
+main
+
 # IDE stuff
 .idea/
