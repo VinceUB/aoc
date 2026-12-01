@@ -1,24 +1,29 @@
 import Data.List
+import Data.Typeable
 
-freq :: Int -> [Int] -> Int
-freq n ls = 
-  length(filter (\l -> l==n) ls)
+inputfile = "input"
 
-noDuplicates [] = []
-noDuplicates (x:xs) = if x `elem` xs then (noDuplicates xs) else (x:noDuplicates xs)
+numbers :: IO [Int]
+numbers = (readFile inputfile >>= (return.(map (\x -> read x)).lines))
+
+freqof :: Int -> [Int] -> Int
+freqof x ls= length$filter (x==) ls
+
+nodups [] = []
+nodups (x:xs) | x `elem` xs = nodups xs
+              |  otherwise  = x:nodups xs
+
+freqlist :: [Int] -> [(Int,Int)]
+freqlist ls = map (\x -> (x, freqof x ls)) (nodups ls)
+
+sortByFreq ls = map fst $ sortBy (\(_,a) (_,b) -> compare a b) $ freqlist ls
 
 part1 = do
-  input <- readFile "input"
-  let ids = map read (lines$input)
-  let sorted = sortBy (\a b -> compare (freq a ids) (freq b ids)) ids
-  let final = reverse.noDuplicates$sorted
-  putStrLn.show$ final!!0 * final!!1 * final!!2
+    ns <- numbers
+    return$ product.(take 3).reverse.sortByFreq $ ns
 
 part2 = do
-  input <- readFile "input"
-  let ids = map read (lines$input)
-  let sorted = sortBy (\a b -> compare (freq a ids) (freq b ids)) ids
-  let final = noDuplicates$sorted
-  putStrLn.show$ final!!0 * final!!1 * final!!2
+    ns <- numbers
+    return$ product.(take 3).sortByFreq $ ns
 
-main = part2
+main = return ()
